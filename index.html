@@ -52,26 +52,58 @@
             backdrop-filter: blur(12px);
             border: 1px solid rgba(51, 65, 85, 0.5);
         }
-        .price-flash-up {
-            animation: flashGreen 0.8s ease-out;
-        }
-        .price-flash-down {
-            animation: flashRed 0.8s ease-out;
-        }
-        @keyframes flashGreen {
-            0% { color: #34d399; text-shadow: 0 0 8px rgba(52, 211, 153, 0.5); }
-            100% { color: inherit; text-shadow: none; }
-        }
-        @keyframes flashRed {
-            0% { color: #f87171; text-shadow: 0 0 8px rgba(248, 113, 113, 0.5); }
-            100% { color: inherit; text-shadow: none; }
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Post-Login Mandatory Disclaimer Gate (Shown First After Successful Login) -->
+    <div id="login-disclaimer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="login-disclaimer-title"
+            class="max-w-xl w-full rounded-2xl bg-slate-900 border border-amber-500/50 shadow-2xl p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                        Required Before Accessing Your Account
+                    </span>
+                    <h2 id="login-disclaimer-title" class="text-lg font-bold text-white mt-0.5">
+                        Zimora Risk &amp; Platform Disclaimer
+                    </h2>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5 text-xs text-slate-300 leading-relaxed max-h-64 overflow-y-auto">
+                <p>
+                    <strong class="text-white">1. High Market Risk:</strong> Digital asset and cryptocurrency markets are highly volatile and speculative. Prices can move rapidly against any position, and you may lose part or all of your capital.
+                </p>
+                <p>
+                    <strong class="text-white">2. No Financial or Investment Advice:</strong> Market feeds, daily signal windows, target levels, and stage tiers displayed on Zimora are informational and operational tools only—not personalized financial, trading, legal, or tax advice.
+                </p>
+                <p>
+                    <strong class="text-white">3. Referral Stages &amp; Signal Rules:</strong> Stage progression requires verified member referrals (Stage 2 at 15, Stage 3 at 30, Stage 4 at 45, Stage 5 at 50). Signal window and room limits apply strictly according to platform rules, including forfeiture where rule violations occur.
+                </p>
+                <p>
+                    <strong class="text-white">4. Payments, Settlement &amp; Compliance:</strong> Verify payment references and wallet destinations carefully before submitting deposits or withdrawals. You are solely responsible for complying with applicable laws, exchange terms, and tax rules in your jurisdiction.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="declinePostLoginDisclaimer()"
+                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+                    Decline &amp; Log Out
+                </button>
+                <button type="button" onclick="acceptPostLoginDisclaimer()"
+                    class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
+                    I Understand &amp; Accept Disclaimer
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-30 glass-panel border-b border-slate-800">
@@ -104,27 +136,12 @@
     <!-- Main Dashboard Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Risk & Platform Disclaimer -->
-        <section id="zimora-disclaimer" aria-label="Platform Disclaimer" class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-500/40 bg-amber-950/15">
-            <div class="flex items-start gap-3">
-                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
-                <div class="space-y-1 text-xs text-slate-300 leading-relaxed">
-                    <div class="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">
-                        Risk & Platform Disclaimer
-                    </div>
-                    <p>
-                        Digital asset trading involves substantial price volatility and risk of capital loss. Market prices, daily signal windows, stage tiers, and wallet balances in this interface are provided for demonstration and workflow tracking purposes—verify any real transfers, payment references, or tax/regulatory obligations independently before committing funds. Nothing on Zimora constitutes financial, investment, or legal advice.
-                    </p>
-                </div>
-            </div>
-        </section>
-
         <!-- Zimora Account Login, Verification, Logout & Wallet Controls -->
         <section id="zimora-session-panel" class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl border border-indigo-500/30 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-lg font-bold text-white">Zimora Account & Wallet</h1>
+                        <h1 class="text-lg font-bold text-white">Zimora Account &amp; Wallet</h1>
                         <span id="zimora-auth-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
                             Logged Out
                         </span>
@@ -136,7 +153,7 @@
                         </span>
                     </div>
                     <p id="zimora-session-subtext" class="text-xs text-slate-400 mt-1">
-                        Sign in to Zimora to unlock Agent Registration, account verification, and wallet actions.
+                        Sign in to Zimora to review the disclaimer first, then access Agent Registration, verification, and wallet controls.
                     </p>
                 </div>
 
@@ -161,7 +178,7 @@
                 </button>
             </form>
 
-            <!-- Post-Login Agent Registration Panel (visible only when logged in) -->
+            <!-- Post-Login Agent Registration Panel (visible when logged in and disclaimer accepted) -->
             <div id="zimora-agent-panel" class="hidden pt-3 border-t border-slate-800/80 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -196,7 +213,7 @@
                 </form>
             </div>
 
-            <!-- Verification Box (visible when logged in) -->
+            <!-- Verification Box (visible when logged in and disclaimer accepted) -->
             <div id="zimora-verify-box" class="hidden pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex-1 flex flex-col sm:flex-row gap-2">
                     <input type="text" id="zimora-verify-code" placeholder="Enter Verification Code or ID (e.g. ZMR-2026)"
@@ -317,7 +334,7 @@
                                 <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
                                 Stages
                             </h2>
-                            <p class="text-xs text-slate-400">Stages update automatically based on referrals.</p>
+                            <p class="text-xs text-slate-400">Stage 2: 15 members • Stage 3: 30 members • Stage 4: 45 members • Stage 5: 50 members.</p>
                         </div>
                         <span id="current-stage-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                             Stage 1
@@ -442,7 +459,7 @@
                     <div class="glass-panel rounded-2xl p-5 shadow-xl">
                         <h3 class="text-base font-semibold text-white flex items-center gap-2 mb-3">
                             <i data-lucide="message-square-quote" class="w-4 h-4 text-indigo-400"></i>
-                            User Reviews & Comments
+                            User Reviews &amp; Comments
                         </h3>
                         <form onsubmit="handleReviewSubmit(event)" class="space-y-2.5 mb-4">
                             <div class="flex gap-2">
@@ -570,18 +587,30 @@
             </div>
 
         </div>
+
+        <!-- Bottom Risk & Legal Disclaimer (Placed Down the Site) -->
+        <section id="zimora-bottom-disclaimer" aria-label="Legal and Risk Disclaimer"
+            class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-500/40 bg-amber-950/15 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Disclaimer — Risk, Trading &amp; Platform Notice</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Cryptocurrency and digital asset trading carries significant risk of loss and may not be suitable for all users. Prices, daily signals, stage tiers (Stage 2 at 15 referrals, Stage 3 at 30 referrals, Stage 4 at 45 referrals, Stage 5 at 50 referrals), and deposit/withdrawal records shown on Zimora are for informational and platform workflow purposes and do not constitute financial, investment, legal, or tax advice. Users are responsible for verifying transaction details and following applicable local laws and regulations.
+            </p>
+        </section>
     </main>
 
-    <!-- Footer Disclaimer -->
-    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-5 mt-8">
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-5 mt-4">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <span>Zimora Exchange Interface • Simulated market &amp; account workflow</span>
-            <span>Disclaimer: Not financial or investment advice. Crypto assets carry high risk.</span>
+            <span>Zimora Exchange Interface • Curated 10-Asset &amp; Referral Stage System</span>
+            <span>By continuing on Zimora, you acknowledge the disclaimer above.</span>
         </div>
     </footer>
 
     <script>
-        const STORAGE_KEY = 'zimora_exchange_state_v1';
+        const STORAGE_KEY = 'zimora_exchange_state_v2';
 
         const INITIAL_COINS = [
             { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', price: 92450.00, change24h: 2.45, mcap: '1.83T', trend: [88200, 89100, 88750, 90400, 91200, 91890, 92450] },
@@ -596,12 +625,13 @@
             { id: 'litecoin', symbol: 'LTC', name: 'Litecoin', price: 96.40, change24h: 0.78, mcap: '7.2B', trend: [93.5, 94.1, 94.8, 95.2, 95.9, 96.1, 96.4] }
         ];
 
+        // Stage 1: 0+, Stage 2: 15+, Stage 3: 30+, Stage 4: 45+, Stage 5: 50+
         const STAGES = [
             { stage: 1, name: 'Starter', minRefs: 0 },
-            { stage: 2, name: 'Scout', minRefs: 2 },
-            { stage: 3, name: 'Builder', minRefs: 5 },
-            { stage: 4, name: 'Lead', minRefs: 10 },
-            { stage: 5, name: 'Apex', minRefs: 20 }
+            { stage: 2, name: 'Scout', minRefs: 15 },
+            { stage: 3, name: 'Builder', minRefs: 30 },
+            { stage: 4, name: 'Lead', minRefs: 45 },
+            { stage: 5, name: 'Apex', minRefs: 50 }
         ];
 
         const REGION_WINDOWS = {
@@ -617,10 +647,11 @@
 
         function createDefaultState() {
             return {
-                user: null, // { name, email, refCode }
+                user: null,
+                loginDisclaimerAccepted: false,
                 verified: false,
                 verifyCode: '',
-                agent: null, // { agentId, handle, region, payoutMethod, registeredAt }
+                agent: null,
                 usdBalance: 1000.00,
                 holdings: { BTC: 0.01, SOL: 2.5 },
                 pendingDeposits: [],
@@ -656,8 +687,55 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch {
-                // Ignore storage quota errors
+                // Ignore storage errors
             }
+        }
+
+        function hasCompletedLoginGate() {
+            return Boolean(state.user && state.loginDisclaimerAccepted);
+        }
+
+        function ensurePostLoginGateAccepted(actionLabel = 'continue') {
+            if (!state.user) return true;
+            if (!state.loginDisclaimerAccepted) {
+                openLoginDisclaimerModal();
+                showToast(`Please read and accept the disclaimer first before using ${actionLabel}.`, 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function openLoginDisclaimerModal() {
+            const modal = document.getElementById('login-disclaimer-modal');
+            modal.classList.remove('hidden');
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function closeLoginDisclaimerModal() {
+            document.getElementById('login-disclaimer-modal').classList.add('hidden');
+        }
+
+        function acceptPostLoginDisclaimer() {
+            if (!state.user) {
+                closeLoginDisclaimerModal();
+                return;
+            }
+            state.loginDisclaimerAccepted = true;
+            closeLoginDisclaimerModal();
+            saveState();
+            renderAll();
+            showToast(`Disclaimer accepted. Welcome to your Zimora account, ${state.user.name}.`, 'success');
+        }
+
+        function declinePostLoginDisclaimer() {
+            closeLoginDisclaimerModal();
+            state.user = null;
+            state.loginDisclaimerAccepted = false;
+            saveState();
+            renderAll();
+            showToast('Disclaimer declined: signed out of Zimora.', 'info');
         }
 
         function showToast(message, type = 'info') {
@@ -705,7 +783,6 @@
         }
 
         function isWithinSignalWindowNow() {
-            // Anchor is 19:00 IST (UTC+5:30) -> 13:30 UTC (810 minutes into UTC day)
             const now = new Date();
             const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
             const anchorUtc = 13 * 60 + 30;
@@ -729,17 +806,21 @@
             const handleSlug = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'MEMBER';
             const refCode = `ZMR-${handleSlug}-${Math.abs(email.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 9000 + 1000}`;
 
+            // Force disclaimer review first upon every successful login
             state.user = { name, email, refCode };
+            state.loginDisclaimerAccepted = false;
             if (!document.getElementById('agent-handle-input').value) {
                 document.getElementById('agent-handle-input').value = `${handleSlug}_AGT`;
             }
             saveState();
             renderAll();
-            showToast(`Signed in as ${name}. Agent Registration is now available.`, 'success');
+            openLoginDisclaimerModal();
         }
 
         function handleZimoraLogout() {
+            closeLoginDisclaimerModal();
             state.user = null;
+            state.loginDisclaimerAccepted = false;
             saveState();
             renderAll();
             showToast('Logged out of Zimora.', 'info');
@@ -751,6 +832,8 @@
                 showToast('Please log in first to register as an agent.', 'error');
                 return;
             }
+            if (!ensurePostLoginGateAccepted('Agent Registration')) return;
+
             const handle = document.getElementById('agent-handle-input').value.trim();
             const region = document.getElementById('agent-region-input').value.trim();
             const payoutMethod = document.getElementById('agent-payout-select').value;
@@ -775,6 +858,8 @@
                 showToast('Log in before verifying your account.', 'error');
                 return;
             }
+            if (!ensurePostLoginGateAccepted('account verification')) return;
+
             const code = (document.getElementById('zimora-verify-code').value || 'ZMR-VERIFIED').trim();
             state.verified = true;
             state.verifyCode = code;
@@ -785,6 +870,7 @@
         }
 
         function processZimoraDeposit() {
+            if (!ensurePostLoginGateAccepted('deposits')) return;
             const amount = parseFloat(document.getElementById('zimora-wallet-amount').value);
             const ref = (document.getElementById('zimora-wallet-dest').value || '').trim();
             if (!amount || amount <= 0) {
@@ -806,6 +892,7 @@
         }
 
         function settlePendingDeposit(depositId) {
+            if (!ensurePostLoginGateAccepted('deposit settlement')) return;
             const idx = state.pendingDeposits.findIndex(d => d.id === depositId);
             if (idx === -1) return;
             const [dep] = state.pendingDeposits.splice(idx, 1);
@@ -817,6 +904,7 @@
         }
 
         function processZimoraWithdrawal() {
+            if (!ensurePostLoginGateAccepted('withdrawals')) return;
             const amount = parseFloat(document.getElementById('zimora-wallet-amount').value);
             const dest = (document.getElementById('zimora-wallet-dest').value || 'Default Wallet').trim();
             if (!amount || amount <= 0) {
@@ -843,6 +931,7 @@
         }
 
         function copyReferralLink() {
+            if (!ensurePostLoginGateAccepted('referral links')) return;
             const link = getReferralLink();
             if (!link) {
                 showToast('Sign in first to generate your unique referral link.', 'error');
@@ -853,6 +942,7 @@
         }
 
         function addReferralUser() {
+            if (!ensurePostLoginGateAccepted('referrals')) return;
             const memberLabel = `Member #${state.referrals.length + 1}`;
             state.referrals.push({ label: memberLabel, date: new Date().toLocaleDateString() });
             addTransaction('REFERRAL', `Added ${memberLabel}`, `${state.referrals.length} total`);
@@ -863,6 +953,7 @@
 
         function handleDirectReferralSubmit(event) {
             event.preventDefault();
+            if (!ensurePostLoginGateAccepted('referral invites')) return;
             const input = document.getElementById('refer-friend-email');
             const email = input.value.trim();
             if (!email) return;
@@ -876,6 +967,7 @@
 
         // --- Signal & Spot Trading ---
         function useDailySignal() {
+            if (!ensurePostLoginGateAccepted('signal trading')) return;
             const sigCoin = getDailySignalAsset();
             state.selectedCoin = sigCoin.symbol;
             document.getElementById('trade-coin-select').value = sigCoin.symbol;
@@ -962,6 +1054,8 @@
 
         function handleTradeSubmit(event) {
             event.preventDefault();
+            if (!ensurePostLoginGateAccepted('spot trading')) return;
+
             const coin = getSelectedCoinObj();
             const amount = parseFloat(document.getElementById('trade-usd-input').value);
             if (!amount || amount <= 0) {
@@ -1108,12 +1202,19 @@
             }
 
             if (state.user) {
-                authBadge.textContent = `Signed In: ${state.user.name}`;
-                authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
-                subtext.textContent = `${state.user.email} • Referral Code: ${state.user.refCode}`;
+                const unlocked = hasCompletedLoginGate();
+                authBadge.textContent = unlocked ? `Signed In: ${state.user.name}` : `Pending Disclaimer: ${state.user.name}`;
+                authBadge.className = unlocked
+                    ? 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                    : 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                subtext.textContent = unlocked
+                    ? `${state.user.email} • Referral Code: ${state.user.refCode} • Disclaimer Accepted`
+                    : `${state.user.email} • Accept the post-login disclaimer modal first to unlock account controls.`;
+
                 loginForm.classList.add('hidden');
-                agentPanel.classList.remove('hidden');
-                verifyBox.classList.remove('hidden');
+                agentPanel.classList.toggle('hidden', !unlocked);
+                verifyBox.classList.toggle('hidden', !unlocked);
+
                 navAuth.innerHTML = `
                     <span class="hidden sm:inline text-xs font-mono text-slate-300">${state.user.name}</span>
                     <button type="button" onclick="handleZimoraLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
@@ -1121,6 +1222,11 @@
                     </button>
                 `;
                 actionsEl.innerHTML = `
+                    ${!unlocked ? `
+                        <button type="button" onclick="openLoginDisclaimerModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
+                            View Disclaimer First
+                        </button>
+                    ` : ''}
                     <button type="button" onclick="handleZimoraLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
                         Log Out
                     </button>
@@ -1147,7 +1253,7 @@
             } else {
                 authBadge.textContent = 'Logged Out';
                 authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-                subtext.textContent = 'Sign in to Zimora to unlock Agent Registration, account verification, and wallet actions.';
+                subtext.textContent = 'Sign in to Zimora to review the disclaimer first, then access Agent Registration, verification, and wallet controls.';
                 loginForm.classList.remove('hidden');
                 agentPanel.classList.add('hidden');
                 agentBadge.classList.add('hidden');
@@ -1253,7 +1359,7 @@
                     <div class="p-2.5 rounded-xl border ${isCurrent ? 'bg-amber-500/15 border-amber-400/50 text-white' : unlocked ? 'bg-slate-900/90 border-emerald-500/30 text-slate-200' : 'bg-slate-950/60 border-slate-800/80 text-slate-500'}">
                         <div class="text-[10px] font-mono uppercase">Stage ${s.stage}</div>
                         <div class="text-xs font-bold mt-0.5">${s.name}</div>
-                        <div class="text-[10px] font-mono mt-1">${s.minRefs}+ refs</div>
+                        <div class="text-[10px] font-mono mt-1">${s.minRefs} members</div>
                     </div>
                 `;
             }).join('');
@@ -1405,6 +1511,9 @@
 
         document.getElementById('coin-search').addEventListener('input', renderCoinsTable);
         renderAll();
+        if (state.user && !state.loginDisclaimerAccepted) {
+            openLoginDisclaimerModal();
+        }
         startLiveMarketTicks();
     </script>
 </body>
