@@ -69,7 +69,7 @@
                 </div>
                 <div>
                     <span class="text-[11px] font-mono uppercase tracking-wider text-amber-300">
-                        Required Before Accessing Your Account
+                        Step 1 of 2 After Login • Required Disclaimer
                     </span>
                     <h2 id="login-disclaimer-title" class="text-lg font-bold text-white mt-0.5">
                         Zimora Risk &amp; Platform Disclaimer
@@ -100,6 +100,74 @@
                 <button type="button" onclick="acceptPostLoginDisclaimer()"
                     class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
                     I Understand &amp; Accept Disclaimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post-Login Mandatory Payment Method Decision Modal (Binance vs EcoCash) -->
+    <div id="login-channel-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="login-channel-title"
+            class="max-w-xl w-full rounded-2xl bg-slate-900 border border-indigo-500/50 shadow-2xl p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="wallet" class="w-5 h-5 text-indigo-400"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-300">
+                        Step 2 of 2 After Login • Decide Payment Channel
+                    </span>
+                    <h2 id="login-channel-title" class="text-lg font-bold text-white mt-0.5">
+                        Which One Do You Want to Use: Binance or EcoCash?
+                    </h2>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Choose your payment method for Zimora. If you pick <strong class="text-emerald-300">EcoCash</strong>, you will send funds to an approved EcoCash agent—and if you want to become an EcoCash agent yourself, you can register as an agent right after.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="modal-choice-binance" onclick="selectLoginChannelChoice('BINANCE')"
+                    class="text-left p-4 rounded-xl border border-indigo-500 bg-indigo-500/15 transition space-y-1">
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span>Binance</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-600 text-white">Crypto / Pay</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Deposit and settle using your Binance Pay / transfer reference.</p>
+                </button>
+
+                <button type="button" id="modal-choice-ecocash" onclick="selectLoginChannelChoice('ECOCASH')"
+                    class="text-left p-4 rounded-xl border border-slate-700 bg-slate-950/70 hover:border-emerald-500/60 transition space-y-1">
+                    <div class="text-sm font-bold text-white flex items-center justify-between">
+                        <span>EcoCash</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-600 text-white">Via Agent</span>
+                    </div>
+                    <p class="text-xs text-slate-300">Send money to a selected EcoCash agent, or register to become an agent.</p>
+                </button>
+            </div>
+
+            <div id="modal-ecocash-options" class="hidden p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/35 space-y-2.5 text-xs">
+                <div>
+                    <label for="modal-ecocash-agent-select" class="block text-[11px] font-semibold text-emerald-300 mb-1">
+                        Choose the EcoCash Agent You Will Send Money To:
+                    </label>
+                    <select id="modal-ecocash-agent-select"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-amber-200 leading-relaxed">
+                    <strong>Want to be an Agent?</strong> After confirming EcoCash, you can register as a Zimora agent in the <strong>Agent Registration</strong> section to receive member EcoCash deposits.
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
+                <button type="button" onclick="handleZimoraLogout()"
+                    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+                    Log Out
+                </button>
+                <button type="button" onclick="confirmLoginChannelChoice()"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition">
+                    Confirm Choice &amp; Enter Account
                 </button>
             </div>
         </div>
@@ -153,7 +221,7 @@
                         </span>
                     </div>
                     <p id="zimora-session-subtext" class="text-xs text-slate-400 mt-1">
-                        Sign in to Zimora to review the disclaimer first, then access Agent Registration, verification, and wallet controls.
+                        Log in to Zimora to accept the disclaimer and choose whether you want to use Binance or EcoCash.
                     </p>
                 </div>
 
@@ -178,7 +246,7 @@
                 </button>
             </form>
 
-            <!-- Post-Login Agent Registration Panel (visible when logged in and disclaimer accepted) -->
+            <!-- Post-Login Agent Registration Panel (visible when logged in and setup completed) -->
             <div id="zimora-agent-panel" class="hidden pt-3 border-t border-slate-800/80 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -187,7 +255,7 @@
                             Agent Registration
                         </h2>
                         <p id="zimora-agent-subtext" class="text-xs text-slate-400">
-                            Register as a Zimora referral or EcoCash agent to receive member EcoCash deposits and track referrals.
+                            Want to be an EcoCash or referral agent? Register here to receive member EcoCash payments and track referrals.
                         </p>
                     </div>
                     <span id="zimora-agent-id-pill" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-indigo-300 border border-slate-700">
@@ -214,7 +282,7 @@
                 </form>
             </div>
 
-            <!-- Verification Box (visible when logged in and disclaimer accepted) -->
+            <!-- Verification Box (visible when logged in and setup completed) -->
             <div id="zimora-verify-box" class="hidden pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex-1 flex flex-col sm:flex-row gap-2">
                     <input type="text" id="zimora-verify-code" placeholder="Enter Verification Code or ID (e.g. ZMR-2026)"
@@ -669,7 +737,7 @@
     </footer>
 
     <script>
-        const STORAGE_KEY = 'zimora_exchange_state_v3';
+        const STORAGE_KEY = 'zimora_exchange_state_v4';
 
         const INITIAL_COINS = [
             { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', price: 92450.00, change24h: 2.45, mcap: '1.83T', trend: [88200, 89100, 88750, 90400, 91200, 91890, 92450] },
@@ -679,4 +747,1091 @@
             { id: 'ripple', symbol: 'XRP', name: 'XRP', price: 1.48, change24h: 3.12, mcap: '84.1B', trend: [1.39, 1.41, 1.40, 1.43, 1.45, 1.46, 1.48] },
             { id: 'cardano', symbol: 'ADA', name: 'Cardano', price: 0.78, change24h: -1.25, mcap: '27.8B', trend: [0.81, 0.80, 0.79, 0.80, 0.79, 0.785, 0.78] },
             { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', price: 41.60, change24h: 2.90, mcap: '16.9B', trend: [38.9, 39.4, 40.1, 39.8, 40.7, 41.2, 41.6] },
-            { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', price: 18.95, change24h: 1.15, mcap: '11.8B', trend: [18.1, 18.3, 18.2, 1
+            { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', price: 18.95, change24h: 1.15, mcap: '11.8B', trend: [18.1, 18.3, 18.2, 18.5, 18.7, 18.8, 18.95] },
+            { id: 'polkadot', symbol: 'DOT', name: 'Polkadot', price: 7.84, change24h: -0.92, mcap: '11.5B', trend: [8.02, 7.98, 7.91, 7.95, 7.89, 7.86, 7.84] },
+            { id: 'litecoin', symbol: 'LTC', name: 'Litecoin', price: 96.40, change24h: 0.78, mcap: '7.2B', trend: [93.5, 94.1, 94.8, 95.2, 95.9, 96.1, 96.4] }
+        ];
+
+        // Stage 1: 0+, Stage 2: 15+, Stage 3: 30+, Stage 4: 45+, Stage 5: 50+
+        const STAGES = [
+            { stage: 1, name: 'Starter', minRefs: 0 },
+            { stage: 2, name: 'Scout', minRefs: 15 },
+            { stage: 3, name: 'Builder', minRefs: 30 },
+            { stage: 4, name: 'Lead', minRefs: 45 },
+            { stage: 5, name: 'Apex', minRefs: 50 }
+        ];
+
+        // UK removed; Namibia, Angola, Kenya, and Sweden included
+        const REGION_WINDOWS = {
+            IN: { label: 'India (IST, UTC+5:30)', window: '19:00–19:05 IST', offsetMin: 330 },
+            ZW: { label: 'Zimbabwe (CAT, UTC+2)', window: '15:30–15:35 CAT', offsetMin: 120 },
+            ZA: { label: 'South Africa (SAST, UTC+2)', window: '15:30–15:35 SAST', offsetMin: 120 },
+            BW: { label: 'Botswana (CAT, UTC+2)', window: '15:30–15:35 CAT', offsetMin: 120 },
+            ZM: { label: 'Zambia (CAT, UTC+2)', window: '15:30–15:35 CAT', offsetMin: 120 },
+            NA: { label: 'Namibia (CAT, UTC+2)', window: '15:30–15:35 CAT', offsetMin: 120 },
+            AO: { label: 'Angola (WAT, UTC+1)', window: '14:30–14:35 WAT', offsetMin: 60 },
+            KE: { label: 'Kenya (EAT, UTC+3)', window: '16:30–16:35 EAT', offsetMin: 180 },
+            TZ: { label: 'Tanzania (EAT, UTC+3)', window: '16:30–16:35 EAT', offsetMin: 180 },
+            SE: { label: 'Sweden (CET, UTC+1)', window: '14:30–14:35 CET', offsetMin: 60 },
+            FJ: { label: 'Fiji (FJT, UTC+12)', window: '01:30–01:35 (+1d) FJT', offsetMin: 720 },
+            LU: { label: 'Luxembourg (CET, UTC+1)', window: '14:30–14:35 CET', offsetMin: 60 }
+        };
+
+        const DEFAULT_ECOCASH_AGENTS = [
+            { id: 'ECO-AGT-101', name: 'Tinashe M.', region: 'Harare, Zimbabwe', phone: '+263 77 210 4410' },
+            { id: 'ECO-AGT-102', name: 'Rutendo K.', region: 'Bulawayo, Zimbabwe', phone: '+263 78 492 1189' },
+            { id: 'ECO-AGT-103', name: 'Lukas N.', region: 'Windhoek, Namibia', phone: '+264 81 305 7721' }
+        ];
+
+        function createDefaultState() {
+            return {
+                user: null,
+                loginDisclaimerAccepted: false,
+                paymentMethodDecided: false,
+                verified: false,
+                verifyCode: '',
+                agent: null,
+                depositMethod: 'BINANCE',
+                selectedEcoCashAgentId: DEFAULT_ECOCASH_AGENTS[0].id,
+                usdBalance: 1000.00,
+                holdings: { BTC: 0.01, SOL: 2.5 },
+                pendingDeposits: [],
+                transactions: [
+                    { id: 'tx_init_1', type: 'DEPOSIT', details: 'Initial Demo Allocation', valueStr: '+$1,000.00', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+                ],
+                referrals: [],
+                signalTradesUsed: 0,
+                lastSignalTradeDate: null,
+                tradeMode: 'BUY',
+                selectedCoin: 'BTC',
+                reviews: [
+                    { author: 'Tariq M.', rating: 5, comment: 'Clean layout for tracking the 10-coin list, referral stages, and daily signal window.', time: 'Today' }
+                ],
+                queries: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return createDefaultState();
+                return { ...createDefaultState(), ...JSON.parse(raw) };
+            } catch {
+                return createDefaultState();
+            }
+        }
+
+        let state = loadState();
+        let coins = JSON.parse(JSON.stringify(INITIAL_COINS));
+        let pendingModalChannel = state.depositMethod || 'BINANCE';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        function hasCompletedLoginGate() {
+            return Boolean(state.user && state.loginDisclaimerAccepted && state.paymentMethodDecided);
+        }
+
+        function ensurePostLoginGateAccepted(actionLabel = 'continue') {
+            if (!state.user) return true;
+            if (!state.loginDisclaimerAccepted) {
+                openLoginDisclaimerModal();
+                showToast(`Accept the disclaimer first before using ${actionLabel}.`, 'error');
+                return false;
+            }
+            if (!state.paymentMethodDecided) {
+                openLoginChannelModal();
+                showToast(`Choose Binance or EcoCash first before using ${actionLabel}.`, 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function openLoginDisclaimerModal() {
+            closeLoginChannelModal();
+            document.getElementById('login-disclaimer-modal').classList.remove('hidden');
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function closeLoginDisclaimerModal() {
+            document.getElementById('login-disclaimer-modal').classList.add('hidden');
+        }
+
+        function acceptPostLoginDisclaimer() {
+            if (!state.user) {
+                closeLoginDisclaimerModal();
+                return;
+            }
+            state.loginDisclaimerAccepted = true;
+            closeLoginDisclaimerModal();
+            saveState();
+            renderAll();
+            openLoginChannelModal();
+        }
+
+        function declinePostLoginDisclaimer() {
+            closeLoginDisclaimerModal();
+            handleZimoraLogout('Disclaimer declined: signed out of Zimora.');
+        }
+
+        function openLoginChannelModal() {
+            if (!state.user) return;
+            pendingModalChannel = state.depositMethod === 'ECOCASH' ? 'ECOCASH' : 'BINANCE';
+            document.getElementById('login-channel-modal').classList.remove('hidden');
+            renderLoginChannelModalState();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function closeLoginChannelModal() {
+            document.getElementById('login-channel-modal').classList.add('hidden');
+        }
+
+        function selectLoginChannelChoice(channel) {
+            pendingModalChannel = channel === 'ECOCASH' ? 'ECOCASH' : 'BINANCE';
+            renderLoginChannelModalState();
+        }
+
+        function renderLoginChannelModalState() {
+            const isEco = pendingModalChannel === 'ECOCASH';
+            const binBtn = document.getElementById('modal-choice-binance');
+            const ecoBtn = document.getElementById('modal-choice-ecocash');
+            const ecoOptions = document.getElementById('modal-ecocash-options');
+
+            if (isEco) {
+                ecoBtn.className = 'text-left p-4 rounded-xl border border-emerald-500 bg-emerald-950/35 transition space-y-1';
+                binBtn.className = 'text-left p-4 rounded-xl border border-slate-700 bg-slate-950/70 hover:border-indigo-500/60 transition space-y-1';
+                ecoOptions.classList.remove('hidden');
+
+                const sel = document.getElementById('modal-ecocash-agent-select');
+                const agents = getEcoCashAgentsList();
+                const currentVal = sel.value || state.selectedEcoCashAgentId;
+                sel.innerHTML = agents.map(a =>
+                    `<option value="${a.id}" ${a.id === currentVal ? 'selected' : ''}>${a.name} (${a.id}) — ${a.region} • ${a.phone}</option>`
+                ).join('');
+            } else {
+                binBtn.className = 'text-left p-4 rounded-xl border border-indigo-500 bg-indigo-500/15 transition space-y-1';
+                ecoBtn.className = 'text-left p-4 rounded-xl border border-slate-700 bg-slate-950/70 hover:border-emerald-500/60 transition space-y-1';
+                ecoOptions.classList.add('hidden');
+            }
+        }
+
+        function confirmLoginChannelChoice() {
+            if (!state.user) {
+                closeLoginChannelModal();
+                return;
+            }
+            state.depositMethod = pendingModalChannel;
+            if (pendingModalChannel === 'ECOCASH') {
+                const chosenId = document.getElementById('modal-ecocash-agent-select').value;
+                if (chosenId) state.selectedEcoCashAgentId = chosenId;
+            }
+            state.paymentMethodDecided = true;
+            closeLoginChannelModal();
+            saveState();
+            renderAll();
+
+            if (state.depositMethod === 'ECOCASH') {
+                showToast('EcoCash selected. Send money to your chosen agent—or register below if you want to be an agent.', 'info');
+            } else {
+                showToast(`Binance selected. Welcome to Zimora, ${state.user.name}.`, 'success');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colorMap = {
+                success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
+                error: 'border-rose-500/40 bg-rose-950/90 text-rose-200',
+                info: 'border-indigo-500/40 bg-slate-900/95 text-slate-200'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur ${colorMap[type] || colorMap.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3400);
+        }
+
+        function formatUSD(val) {
+            const num = Number(val) || 0;
+            return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: num < 1 ? 4 : 2 });
+        }
+
+        function addTransaction(type, details, valueStr) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.transactions.unshift({
+                id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type,
+                details,
+                valueStr,
+                time
+            });
+            if (state.transactions.length > 50) state.transactions.length = 50;
+        }
+
+        function getCurrentStage() {
+            const count = state.referrals.length;
+            let active = STAGES[0];
+            for (const s of STAGES) {
+                if (count >= s.minRefs) active = s;
+            }
+            return active;
+        }
+
+        function isWithinSignalWindowNow() {
+            const now = new Date();
+            const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+            const anchorUtc = 13 * 60 + 30;
+            return utcMinutes >= anchorUtc && utcMinutes < anchorUtc + 5;
+        }
+
+        function getDailySignalAsset() {
+            const dayIdx = Math.floor(Date.now() / 86400000);
+            return coins[dayIdx % coins.length];
+        }
+
+        function getEcoCashAgentsList() {
+            const list = [...DEFAULT_ECOCASH_AGENTS];
+            if (state.agent) {
+                list.unshift({
+                    id: state.agent.agentId,
+                    name: `${state.agent.handle} (You)`,
+                    region: state.agent.region,
+                    phone: state.agent.payoutMethod
+                });
+            }
+            return list;
+        }
+
+        function setDepositMethod(method) {
+            state.depositMethod = method === 'ECOCASH' ? 'ECOCASH' : 'BINANCE';
+            state.paymentMethodDecided = true;
+            saveState();
+            updateDepositMethodUI();
+        }
+
+        function updateDepositMethodUI() {
+            const isEco = state.depositMethod === 'ECOCASH';
+            const binBtn = document.getElementById('deposit-method-binance');
+            const ecoBtn = document.getElementById('deposit-method-ecocash');
+            const pill = document.getElementById('deposit-method-pill');
+            const ecoBox = document.getElementById('ecocash-agent-box');
+            const refInput = document.getElementById('zimora-wallet-dest');
+            const depBtn = document.getElementById('zimora-deposit-btn');
+
+            if (isEco) {
+                ecoBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+                binBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                pill.textContent = 'Selected: EcoCash (Send to Agent)';
+                pill.className = 'text-[11px] font-mono text-emerald-300';
+                ecoBox.classList.remove('hidden');
+                refInput.placeholder = 'EcoCash Agent Txn Reference (e.g. CO261211.1518.A0123)';
+                depBtn.textContent = 'Submit EcoCash Agent Deposit';
+                depBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition';
+
+                const selectEl = document.getElementById('ecocash-agent-select');
+                const agents = getEcoCashAgentsList();
+                const currentVal = selectEl.value || state.selectedEcoCashAgentId;
+                selectEl.innerHTML = agents.map(a =>
+                    `<option value="${a.id}" ${a.id === currentVal ? 'selected' : ''}>${a.name} — ${a.region}</option>`
+                ).join('');
+                state.selectedEcoCashAgentId = selectEl.value || agents[0].id;
+                const chosen = agents.find(a => a.id === state.selectedEcoCashAgentId) || agents[0];
+                document.getElementById('ecocash-selected-agent-info').textContent =
+                    `Send EcoCash to Agent: ${chosen.name} (${chosen.id}) • Region: ${chosen.region} • Contact/Channel: ${chosen.phone}`;
+            } else {
+                binBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+                ecoBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+                pill.textContent = 'Selected: Binance Pay / Transfer';
+                pill.className = 'text-[11px] font-mono text-indigo-300';
+                ecoBox.classList.add('hidden');
+                refInput.placeholder = 'Binance Ref / Withdrawal Destination';
+                depBtn.textContent = 'Deposit via Binance';
+                depBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition';
+            }
+        }
+
+        function focusAgentRegistrationFromEcoCash() {
+            if (!state.user) {
+                document.getElementById('zimora-login-name').focus();
+                showToast('Log in first, accept the disclaimer, choose EcoCash, and then register as an agent.', 'info');
+                return;
+            }
+            if (!ensurePostLoginGateAccepted('Agent Registration')) return;
+            const panel = document.getElementById('zimora-agent-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('agent-handle-input').focus();
+            showToast('Fill out Agent Registration below to become a Zimora agent.', 'info');
+        }
+
+        // --- Auth, Agent Registration & Wallet ---
+        function handleZimoraLogin(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('zimora-login-name');
+            const emailInput = document.getElementById('zimora-login-email');
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            if (!name || !email) return;
+
+            const handleSlug = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'MEMBER';
+            const refCode = `ZMR-${handleSlug}-${Math.abs(email.split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % 9000 + 1000}`;
+
+            state.user = { name, email, refCode };
+            state.loginDisclaimerAccepted = false;
+            state.paymentMethodDecided = false;
+            pendingModalChannel = state.depositMethod || 'BINANCE';
+
+            document.getElementById('agent-handle-input').value = `${handleSlug}_AGT`;
+            saveState();
+            renderAll();
+            openLoginDisclaimerModal();
+        }
+
+        function handleZimoraLogout(customMsg = 'Logged out of Zimora.') {
+            closeLoginDisclaimerModal();
+            closeLoginChannelModal();
+            state.user = null;
+            state.loginDisclaimerAccepted = false;
+            state.paymentMethodDecided = false;
+            document.getElementById('agent-handle-input').value = '';
+            document.getElementById('agent-region-input').value = '';
+            saveState();
+            renderAll();
+            showToast(customMsg, 'info');
+        }
+
+        function registerZimoraAgent(event) {
+            event.preventDefault();
+            if (!state.user) {
+                showToast('Please log in first to register as an agent.', 'error');
+                return;
+            }
+            if (!ensurePostLoginGateAccepted('Agent Registration')) return;
+
+            const handle = document.getElementById('agent-handle-input').value.trim();
+            const region = document.getElementById('agent-region-input').value.trim();
+            const payoutMethod = document.getElementById('agent-payout-select').value;
+            if (!handle || !region) return;
+
+            const agentId = state.agent?.agentId || `AGT-${Math.floor(100000 + Math.random() * 900000)}`;
+            state.agent = {
+                agentId,
+                handle,
+                region,
+                payoutMethod,
+                registeredAt: new Date().toLocaleDateString()
+            };
+            state.selectedEcoCashAgentId = agentId;
+            addTransaction('AGENT', `Registered Agent ${handle} (${agentId}) • ${region}`, 'Active');
+            saveState();
+            renderAll();
+            showToast(`Agent registered (${agentId}) under ${handle}.`, 'success');
+        }
+
+        function submitZimoraVerification() {
+            if (!state.user) {
+                showToast('Log in before verifying your account.', 'error');
+                return;
+            }
+            if (!ensurePostLoginGateAccepted('account verification')) return;
+
+            const code = (document.getElementById('zimora-verify-code').value || 'ZMR-VERIFIED').trim();
+            state.verified = true;
+            state.verifyCode = code;
+            addTransaction('VERIFY', `Account verified (${code})`, 'Verified');
+            saveState();
+            renderAll();
+            showToast('Zimora account verified.', 'success');
+        }
+
+        function processZimoraDeposit() {
+            if (!ensurePostLoginGateAccepted('deposits')) return;
+            const amount = parseFloat(document.getElementById('zimora-wallet-amount').value);
+            const ref = (document.getElementById('zimora-wallet-dest').value || '').trim();
+            if (!amount || amount <= 0) {
+                showToast('Enter a valid deposit amount in USD.', 'error');
+                return;
+            }
+            const id = 'dep_' + Date.now();
+            const isEco = state.depositMethod === 'ECOCASH';
+            const agents = getEcoCashAgentsList();
+            const chosenAgent = agents.find(a => a.id === state.selectedEcoCashAgentId) || agents[0];
+
+            const channelLabel = isEco
+                ? `EcoCash -> Agent ${chosenAgent.name} (${chosenAgent.id})`
+                : 'Binance';
+            const defaultRef = isEco
+                ? `ECOCASH-${chosenAgent.id}-${id.slice(-5)}`
+                : `BINANCE-REF-${id.slice(-5)}`;
+
+            state.pendingDeposits.push({
+                id,
+                amount,
+                channel: channelLabel,
+                ref: ref || defaultRef,
+                createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            document.getElementById('zimora-wallet-amount').value = '';
+            document.getElementById('zimora-wallet-dest').value = '';
+            saveState();
+            renderAll();
+            showToast(`${channelLabel} deposit of ${formatUSD(amount)} added to settlement queue.`, 'info');
+        }
+
+        function settlePendingDeposit(depositId) {
+            if (!ensurePostLoginGateAccepted('deposit settlement')) return;
+            const idx = state.pendingDeposits.findIndex(d => d.id === depositId);
+            if (idx === -1) return;
+            const [dep] = state.pendingDeposits.splice(idx, 1);
+            state.usdBalance = Number((state.usdBalance + dep.amount).toFixed(2));
+            addTransaction('DEPOSIT', `Settled [${dep.channel}] ${dep.ref}`, `+${formatUSD(dep.amount)}`);
+            saveState();
+            renderAll();
+            showToast(`Settled ${formatUSD(dep.amount)} into your USD balance.`, 'success');
+        }
+
+        function processZimoraWithdrawal() {
+            if (!ensurePostLoginGateAccepted('withdrawals')) return;
+            const amount = parseFloat(document.getElementById('zimora-wallet-amount').value);
+            const dest = (document.getElementById('zimora-wallet-dest').value || 'Default Wallet').trim();
+            if (!amount || amount <= 0) {
+                showToast('Enter a valid withdrawal amount in USD.', 'error');
+                return;
+            }
+            if (amount > state.usdBalance) {
+                showToast('Insufficient USD balance for withdrawal.', 'error');
+                return;
+            }
+            state.usdBalance = Number((state.usdBalance - amount).toFixed(2));
+            addTransaction('WITHDRAW', `Sent to ${dest}`, `-${formatUSD(amount)}`);
+            document.getElementById('zimora-wallet-amount').value = '';
+            document.getElementById('zimora-wallet-dest').value = '';
+            saveState();
+            renderAll();
+            showToast(`Withdrew ${formatUSD(amount)} to ${dest}.`, 'success');
+        }
+
+        // --- Referrals & Stages ---
+        function getReferralLink() {
+            if (!state.user) return null;
+            return `https://zimora.exchange/join?ref=${encodeURIComponent(state.user.refCode)}`;
+        }
+
+        function copyReferralLink() {
+            if (!ensurePostLoginGateAccepted('referral links')) return;
+            const link = getReferralLink();
+            if (!link) {
+                showToast('Sign in first to generate your unique referral link.', 'error');
+                return;
+            }
+            navigator.clipboard?.writeText(link).catch(() => {});
+            showToast('Referral link copied.', 'success');
+        }
+
+        function addReferralUser() {
+            if (!ensurePostLoginGateAccepted('referrals')) return;
+            const memberLabel = `Member #${state.referrals.length + 1}`;
+            state.referrals.push({ label: memberLabel, date: new Date().toLocaleDateString() });
+            addTransaction('REFERRAL', `Added ${memberLabel}`, `${state.referrals.length} total`);
+            saveState();
+            renderAll();
+            showToast(`Referral recorded (${memberLabel}).`, 'success');
+        }
+
+        function handleDirectReferralSubmit(event) {
+            event.preventDefault();
+            if (!ensurePostLoginGateAccepted('referral invites')) return;
+            const input = document.getElementById('refer-friend-email');
+            const email = input.value.trim();
+            if (!email) return;
+            state.referrals.push({ label: email, date: new Date().toLocaleDateString() });
+            addTransaction('REFERRAL', `Invited ${email}`, `${state.referrals.length} total`);
+            input.value = '';
+            saveState();
+            renderAll();
+            showToast(`Referral invite logged for ${email}.`, 'success');
+        }
+
+        // --- Signal & Spot Trading ---
+        function useDailySignal() {
+            if (!ensurePostLoginGateAccepted('signal trading')) return;
+            const sigCoin = getDailySignalAsset();
+            state.selectedCoin = sigCoin.symbol;
+            document.getElementById('trade-coin-select').value = sigCoin.symbol;
+            setTradeMode('BUY');
+            updateTradeCalculation();
+            showToast(`Loaded ${sigCoin.symbol} signal into Spot Trade.`, 'info');
+        }
+
+        function setTradeMode(mode) {
+            state.tradeMode = mode === 'SELL' ? 'SELL' : 'BUY';
+            const buyBtn = document.getElementById('trade-mode-buy');
+            const sellBtn = document.getElementById('trade-mode-sell');
+            const label = document.getElementById('trade-input-label');
+            const prefix = document.getElementById('trade-input-prefix');
+            const submitBtn = document.getElementById('trade-submit-btn');
+
+            if (state.tradeMode === 'BUY') {
+                buyBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow transition';
+                sellBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+                label.textContent = 'Amount (USD)';
+                prefix.textContent = '$';
+                submitBtn.className = 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition';
+                submitBtn.textContent = `Buy ${state.selectedCoin}`;
+            } else {
+                sellBtn.className = 'py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white shadow transition';
+                buyBtn.className = 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+                label.textContent = `Quantity (${state.selectedCoin})`;
+                prefix.textContent = '#';
+                submitBtn.className = 'w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition';
+                submitBtn.textContent = `Sell ${state.selectedCoin}`;
+            }
+            updateTradeCalculation();
+        }
+
+        function handleCoinSelectChange(symbol) {
+            state.selectedCoin = symbol;
+            setTradeMode(state.tradeMode);
+            updateTradeCalculation();
+        }
+
+        function getSelectedCoinObj() {
+            return coins.find(c => c.symbol === state.selectedCoin) || coins[0];
+        }
+
+        function fillMaxTradeAmount() {
+            const coin = getSelectedCoinObj();
+            const input = document.getElementById('trade-usd-input');
+            if (state.tradeMode === 'BUY') {
+                input.value = state.usdBalance.toFixed(2);
+            } else {
+                const qty = state.holdings[coin.symbol] || 0;
+                input.value = qty > 0 ? qty.toFixed(6) : '0';
+            }
+            updateTradeCalculation();
+        }
+
+        function updateTradeCalculation() {
+            const coin = getSelectedCoinObj();
+            const rawVal = parseFloat(document.getElementById('trade-usd-input').value) || 0;
+            const availEl = document.getElementById('trade-available-balance');
+            const qtyEl = document.getElementById('trade-est-qty');
+            const totalEl = document.getElementById('trade-est-total');
+            const priceEl = document.getElementById('trade-live-price');
+            const matchEl = document.getElementById('trade-signal-match');
+
+            priceEl.textContent = formatUSD(coin.price);
+            const sigCoin = getDailySignalAsset();
+            const inWindow = isWithinSignalWindowNow();
+            matchEl.textContent = (coin.symbol === sigCoin.symbol && inWindow) ? 'Active Signal Window' : 'Standard Spot';
+
+            if (state.tradeMode === 'BUY') {
+                availEl.textContent = formatUSD(state.usdBalance);
+                const estQty = coin.price > 0 ? rawVal / coin.price : 0;
+                qtyEl.textContent = `${estQty.toFixed(6)} ${coin.symbol}`;
+                totalEl.textContent = formatUSD(rawVal);
+            } else {
+                const held = state.holdings[coin.symbol] || 0;
+                availEl.textContent = `${held.toFixed(6)} ${coin.symbol}`;
+                const estUsd = rawVal * coin.price;
+                qtyEl.textContent = `${rawVal.toFixed(6)} ${coin.symbol}`;
+                totalEl.textContent = formatUSD(estUsd);
+            }
+        }
+
+        function handleTradeSubmit(event) {
+            event.preventDefault();
+            if (!ensurePostLoginGateAccepted('spot trading')) return;
+
+            const coin = getSelectedCoinObj();
+            const amount = parseFloat(document.getElementById('trade-usd-input').value);
+            if (!amount || amount <= 0) {
+                showToast('Enter a positive trade amount.', 'error');
+                return;
+            }
+
+            const sigCoin = getDailySignalAsset();
+            const inWindow = isWithinSignalWindowNow();
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const isSignalAttempt = (coin.symbol === sigCoin.symbol && inWindow);
+
+            if (isSignalAttempt) {
+                if (state.lastSignalTradeDate === todayKey) {
+                    showToast('Daily limit reached: only 1 signal trade per day is allowed.', 'error');
+                    return;
+                }
+                if (state.signalTradesUsed >= 5) {
+                    if (state.tradeMode === 'BUY') {
+                        if (amount > state.usdBalance) {
+                            showToast('Insufficient USD balance.', 'error');
+                            return;
+                        }
+                        state.usdBalance = Number((state.usdBalance - amount).toFixed(2));
+                    }
+                    addTransaction('FORFEIT', `Signal cap exceeded (>5 trades) on ${coin.symbol}`, `-${formatUSD(amount)}`);
+                    document.getElementById('trade-usd-input').value = '';
+                    saveState();
+                    renderAll();
+                    showToast('Room cap (>5 trades) exceeded: traded amount forfeited.', 'error');
+                    return;
+                }
+            }
+
+            if (state.tradeMode === 'BUY') {
+                if (amount > state.usdBalance) {
+                    showToast('Insufficient USD balance.', 'error');
+                    return;
+                }
+                const qty = amount / coin.price;
+                state.usdBalance = Number((state.usdBalance - amount).toFixed(2));
+                state.holdings[coin.symbol] = Number(((state.holdings[coin.symbol] || 0) + qty).toFixed(8));
+                if (isSignalAttempt) {
+                    state.signalTradesUsed += 1;
+                    state.lastSignalTradeDate = todayKey;
+                }
+                addTransaction('BUY', `${qty.toFixed(6)} ${coin.symbol} @ ${formatUSD(coin.price)}`, `-${formatUSD(amount)}`);
+                showToast(`Bought ${qty.toFixed(6)} ${coin.symbol} for ${formatUSD(amount)}.`, 'success');
+            } else {
+                const held = state.holdings[coin.symbol] || 0;
+                if (amount > held + 1e-9) {
+                    showToast(`Insufficient ${coin.symbol} holdings.`, 'error');
+                    return;
+                }
+                const usdOut = amount * coin.price;
+                state.holdings[coin.symbol] = Number(Math.max(0, held - amount).toFixed(8));
+                state.usdBalance = Number((state.usdBalance + usdOut).toFixed(2));
+                if (isSignalAttempt) {
+                    state.signalTradesUsed += 1;
+                    state.lastSignalTradeDate = todayKey;
+                }
+                addTransaction('SELL', `${amount.toFixed(6)} ${coin.symbol} @ ${formatUSD(coin.price)}`, `+${formatUSD(usdOut)}`);
+                showToast(`Sold ${amount.toFixed(6)} ${coin.symbol} for ${formatUSD(usdOut)}.`, 'success');
+            }
+
+            document.getElementById('trade-usd-input').value = '';
+            saveState();
+            renderAll();
+        }
+
+        // --- Tabs, Reviews & Queries ---
+        function switchBottomTab(tab) {
+            const pBtn = document.getElementById('tab-btn-portfolio');
+            const hBtn = document.getElementById('tab-btn-history');
+            const pContent = document.getElementById('tab-content-portfolio');
+            const hContent = document.getElementById('tab-content-history');
+
+            if (tab === 'history') {
+                hBtn.className = 'pb-3 text-sm font-medium border-b-2 border-indigo-500 text-white transition flex items-center gap-2';
+                pBtn.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+                hContent.classList.remove('hidden');
+                pContent.classList.add('hidden');
+            } else {
+                pBtn.className = 'pb-3 text-sm font-medium border-b-2 border-indigo-500 text-white transition flex items-center gap-2';
+                hBtn.className = 'pb-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-2';
+                pContent.classList.remove('hidden');
+                hContent.classList.add('hidden');
+            }
+        }
+
+        function handleReviewSubmit(event) {
+            event.preventDefault();
+            const author = document.getElementById('review-author').value.trim();
+            const rating = parseInt(document.getElementById('review-rating').value, 10) || 5;
+            const comment = document.getElementById('review-comment').value.trim();
+            if (!author || !comment) return;
+
+            state.reviews.unshift({ author, rating, comment, time: 'Just now' });
+            document.getElementById('review-comment').value = '';
+            saveState();
+            renderReviews();
+            showToast('Review posted.', 'success');
+        }
+
+        function handleQuerySubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('query-email').value.trim();
+            const subject = document.getElementById('query-subject').value.trim();
+            const message = document.getElementById('query-message').value.trim();
+            if (!email || !subject || !message) return;
+
+            state.queries.unshift({ email, subject, message, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            document.getElementById('query-subject').value = '';
+            document.getElementById('query-message').value = '';
+            document.getElementById('query-status').textContent = `Logged query "${subject}" from ${email}. (${state.queries.length} saved locally)`;
+            saveState();
+            showToast('Query logged.', 'success');
+        }
+
+        // --- Rendering ---
+        function renderSessionAndAgentUI() {
+            const navAuth = document.getElementById('nav-auth-section');
+            const authBadge = document.getElementById('zimora-auth-badge');
+            const verifyBadge = document.getElementById('zimora-verify-badge');
+            const agentBadge = document.getElementById('zimora-agent-badge');
+            const subtext = document.getElementById('zimora-session-subtext');
+            const usdBalEl = document.getElementById('zimora-usd-balance');
+            const actionsEl = document.getElementById('zimora-session-actions');
+            const loginForm = document.getElementById('zimora-login-form');
+            const agentPanel = document.getElementById('zimora-agent-panel');
+            const verifyBox = document.getElementById('zimora-verify-box');
+            const verifyDetail = document.getElementById('zimora-verify-detail');
+
+            usdBalEl.textContent = formatUSD(state.usdBalance);
+
+            if (state.verified) {
+                verifyBadge.textContent = 'Verified';
+                verifyBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                verifyDetail.textContent = `Verified Code: ${state.verifyCode || 'ZMR-VERIFIED'}`;
+            } else {
+                verifyBadge.textContent = 'Unverified';
+                verifyBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                verifyDetail.textContent = '';
+            }
+
+            if (state.user) {
+                const unlocked = hasCompletedLoginGate();
+                const channelName = state.depositMethod === 'ECOCASH' ? 'EcoCash' : 'Binance';
+
+                if (!state.loginDisclaimerAccepted) {
+                    authBadge.textContent = `Step 1: Disclaimer (${state.user.name})`;
+                    authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    subtext.textContent = `${state.user.email} • Accept the disclaimer modal first, then choose Binance or EcoCash.`;
+                } else if (!state.paymentMethodDecided) {
+                    authBadge.textContent = `Step 2: Choose Binance/EcoCash (${state.user.name})`;
+                    authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    subtext.textContent = `${state.user.email} • Decide whether you want to use Binance or EcoCash to unlock your account.`;
+                } else {
+                    authBadge.textContent = `${state.user.name} • ${channelName}`;
+                    authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                    subtext.textContent = `${state.user.email} • Channel: ${channelName} • Referral Code: ${state.user.refCode}`;
+                }
+
+                loginForm.classList.add('hidden');
+                agentPanel.classList.toggle('hidden', !unlocked);
+                verifyBox.classList.toggle('hidden', !unlocked);
+
+                navAuth.innerHTML = `
+                    <span class="hidden sm:inline text-xs font-mono text-slate-300">${state.user.name}</span>
+                    <button type="button" onclick="handleZimoraLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
+                        Log Out
+                    </button>
+                `;
+                actionsEl.innerHTML = `
+                    ${state.user && !state.loginDisclaimerAccepted ? `
+                        <button type="button" onclick="openLoginDisclaimerModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950 transition">
+                            Step 1: Disclaimer
+                        </button>
+                    ` : ''}
+                    ${state.user && state.loginDisclaimerAccepted && !state.paymentMethodDecided ? `
+                        <button type="button" onclick="openLoginChannelModal()" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-bold text-white transition">
+                            Step 2: Binance or EcoCash
+                        </button>
+                    ` : ''}
+                    <button type="button" onclick="handleZimoraLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
+                        Log Out
+                    </button>
+                `;
+
+                const agentPill = document.getElementById('zimora-agent-id-pill');
+                const agentSub = document.getElementById('zimora-agent-subtext');
+                const agentBtn = document.getElementById('agent-submit-btn');
+                if (state.agent) {
+                    agentBadge.classList.remove('hidden');
+                    agentBadge.textContent = `Agent: ${state.agent.handle}`;
+                    agentPill.textContent = `ID: ${state.agent.agentId}`;
+                    agentSub.textContent = `Registered as ${state.agent.handle} (${state.agent.region}) • Payout: ${state.agent.payoutMethod}`;
+                    agentBtn.textContent = 'Update Agent Profile';
+                    document.getElementById('agent-handle-input').value = state.agent.handle;
+                    document.getElementById('agent-region-input').value = state.agent.region;
+                    document.getElementById('agent-payout-select').value = state.agent.payoutMethod;
+                } else {
+                    agentBadge.classList.add('hidden');
+                    agentPill.textContent = 'Status: Not Registered';
+                    agentSub.textContent = 'Want to be an EcoCash or referral agent? Register here to receive member EcoCash payments and track referrals.';
+                    agentBtn.textContent = 'Complete Agent Registration';
+                }
+            } else {
+                authBadge.textContent = 'Logged Out';
+                authBadge.className = 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                subtext.textContent = 'Log in to Zimora to accept the disclaimer and choose whether you want to use Binance or EcoCash.';
+                loginForm.classList.remove('hidden');
+                agentPanel.classList.add('hidden');
+                agentBadge.classList.add('hidden');
+                verifyBox.classList.add('hidden');
+                navAuth.innerHTML = `
+                    <a href="#zimora-login-name" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                        Sign In
+                    </a>
+                `;
+                actionsEl.innerHTML = '';
+            }
+        }
+
+        function renderAccountBanner() {
+            let holdingsUsd = 0;
+            for (const c of coins) {
+                holdingsUsd += (state.holdings[c.symbol] || 0) * c.price;
+            }
+            const totalEquity = state.usdBalance + holdingsUsd;
+            const stage = getCurrentStage();
+            const agentLabel = state.agent ? `${state.agent.handle} (${state.agent.agentId})` : 'Not Registered';
+
+            document.getElementById('account-banner').innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400">Total Portfolio Equity</div>
+                        <div class="font-mono text-lg font-bold text-white mt-1">${formatUSD(totalEquity)}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400">Asset Holdings Value</div>
+                        <div class="font-mono text-lg font-bold text-indigo-300 mt-1">${formatUSD(holdingsUsd)}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400">Current Stage</div>
+                        <div class="text-sm font-bold text-amber-300 mt-1.5">Stage ${stage.stage} — ${stage.name}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-400">Agent Status</div>
+                        <div class="font-mono text-xs font-semibold text-emerald-300 mt-2 truncate">${agentLabel}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPendingDeposits() {
+            const listEl = document.getElementById('pending-deposits-list');
+            const countEl = document.getElementById('pending-deposit-count');
+            countEl.textContent = `${state.pendingDeposits.length} Awaiting Settlement`;
+
+            if (!state.pendingDeposits.length) {
+                listEl.innerHTML = `<div class="text-xs text-slate-400 py-2">No pending deposits awaiting confirmation.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = state.pendingDeposits.map(d => `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                    <div>
+                        <span class="font-mono font-semibold text-white">${formatUSD(d.amount)}</span>
+                        <span class="text-indigo-300 font-mono ml-2">[${d.channel || 'Binance'}]</span>
+                        <span class="text-slate-400 ml-2">Ref: <span class="font-mono text-cyan-300">${d.ref}</span></span>
+                        <span class="text-slate-500 ml-2">(${d.createdAt})</span>
+                    </div>
+                    <button type="button" onclick="settlePendingDeposit('${d.id}')"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition">
+                        Confirm Settlement
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateDailySignalUI() {
+            const regionKey = document.getElementById('signal-region-select').value || 'IN';
+            const reg = REGION_WINDOWS[regionKey] || REGION_WINDOWS.IN;
+            const sigCoin = getDailySignalAsset();
+            const entry = sigCoin.price;
+            const target = entry * 1.018;
+
+            document.getElementById('daily-signal-title').textContent = `${sigCoin.name} (${sigCoin.symbol}) Daily Signal`;
+            document.getElementById('daily-signal-times').textContent = `Selected Window: ${reg.window} • ${reg.label}`;
+            document.getElementById('signal-direction').textContent = sigCoin.change24h >= 0 ? 'LONG' : 'REBOUND';
+            document.getElementById('signal-entry').textContent = formatUSD(entry);
+            document.getElementById('signal-target').textContent = formatUSD(target);
+
+            const inWindow = isWithinSignalWindowNow();
+            document.getElementById('daily-signal-status').textContent = inWindow
+                ? 'Window is currently OPEN (5-minute window active).'
+                : 'Outside live 5-min window • 1 signal trade/day rule applies.';
+
+            const roomText = `Room: ${state.signalTradesUsed} / 5 Trades Used`;
+            document.getElementById('signal-room-pill').textContent = roomText;
+            document.getElementById('trade-room-badge').textContent = `${state.signalTradesUsed} / 5 Trades`;
+            document.getElementById('header-signal-clock').textContent = `Signal ${reg.window}`;
+        }
+
+        function renderStagesAndReferrals() {
+            const stage = getCurrentStage();
+            document.getElementById('current-stage-badge').textContent = `Stage ${stage.stage} (${stage.name})`;
+            document.getElementById('referral-count-label').textContent = `${state.referrals.length} Referrals`;
+
+            document.getElementById('stages-grid').innerHTML = STAGES.map(s => {
+                const unlocked = state.referrals.length >= s.minRefs;
+                const isCurrent = s.stage === stage.stage;
+                return `
+                    <div class="p-2.5 rounded-xl border ${isCurrent ? 'bg-amber-500/15 border-amber-400/50 text-white' : unlocked ? 'bg-slate-900/90 border-emerald-500/30 text-slate-200' : 'bg-slate-950/60 border-slate-800/80 text-slate-500'}">
+                        <div class="text-[10px] font-mono uppercase">Stage ${s.stage}</div>
+                        <div class="text-xs font-bold mt-0.5">${s.name}</div>
+                        <div class="text-[10px] font-mono mt-1">${s.minRefs} members</div>
+                    </div>
+                `;
+            }).join('');
+
+            const link = getReferralLink();
+            document.getElementById('referral-link-display').textContent = link
+                ? (state.agent ? `${link} (Agent: ${state.agent.handle})` : link)
+                : 'Sign in to generate your unique referral link';
+        }
+
+        function renderCoinsTable() {
+            const filter = (document.getElementById('coin-search').value || '').trim().toLowerCase();
+            const tbody = document.getElementById('coins-table-body');
+            const filtered = coins.filter(c =>
+                c.name.toLowerCase().includes(filter) || c.symbol.toLowerCase().includes(filter)
+            );
+
+            tbody.innerHTML = filtered.map(c => {
+                const pos = c.change24h >= 0;
+                const minT = Math.min(...c.trend);
+                const maxT = Math.max(...c.trend);
+                const span = maxT - minT || 1;
+                const pts = c.trend.map((v, i) => {
+                    const x = (i / (c.trend.length - 1)) * 68 + 2;
+                    const y = 22 - ((v - minT) / span) * 16;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                }).join(' ');
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 pl-5 pr-3">
+                            <div class="font-semibold text-white">${c.name}</div>
+                            <div class="text-xs font-mono text-slate-400">${c.symbol}</div>
+                        </td>
+                        <td class="py-3.5 px-3 text-right font-mono font-semibold text-white">${formatUSD(c.price)}</td>
+                        <td class="py-3.5 px-3 text-right font-mono text-xs ${pos ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${pos ? '+' : ''}${c.change24h.toFixed(2)}%
+                        </td>
+                        <td class="py-3.5 px-3 text-right font-mono text-xs text-slate-400 hidden sm:table-cell">${c.mcap}</td>
+                        <td class="py-3.5 px-3 text-center hidden md:table-cell">
+                            <svg width="72" height="26" class="inline-block">
+                                <polyline fill="none" stroke="${pos ? '#34d399' : '#f87171'}" stroke-width="2" points="${pts}" />
+                            </svg>
+                        </td>
+                        <td class="py-3.5 pl-3 pr-5 text-right">
+                            <button type="button" onclick="handleCoinSelectChange('${c.symbol}'); document.getElementById('trade-coin-select').value='${c.symbol}';"
+                                class="px-3 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition">
+                                Trade
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const btc = coins.find(c => c.symbol === 'BTC');
+            if (btc) {
+                document.getElementById('header-btc-ticker').textContent = `BTC ${formatUSD(btc.price)}`;
+            }
+        }
+
+        function renderCoinSelect() {
+            const sel = document.getElementById('trade-coin-select');
+            sel.innerHTML = coins.map(c =>
+                `<option value="${c.symbol}" ${c.symbol === state.selectedCoin ? 'selected' : ''}>${c.name} (${c.symbol})</option>`
+            ).join('');
+        }
+
+        function renderPortfolioAndHistory() {
+            const pList = document.getElementById('portfolio-list');
+            const rows = coins
+                .map(c => ({ coin: c, qty: state.holdings[c.symbol] || 0 }))
+                .filter(item => item.qty > 0);
+
+            if (!rows.length) {
+                pList.innerHTML = `<div class="text-xs text-slate-400">No crypto asset holdings yet. Use Spot Trade to buy any of the 10 assets.</div>`;
+            } else {
+                pList.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${rows.map(({ coin, qty }) => `
+                            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <div class="font-semibold text-white text-sm">${coin.name} <span class="text-xs font-mono text-slate-400">${coin.symbol}</span></div>
+                                    <div class="text-xs font-mono text-slate-400 mt-0.5">${qty.toFixed(6)} ${coin.symbol}</div>
+                                </div>
+                                <div class="text-right font-mono text-sm font-semibold text-emerald-400">
+                                    ${formatUSD(qty * coin.price)}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('tx-count-badge').textContent = String(state.transactions.length);
+            document.getElementById('tx-history-body').innerHTML = state.transactions.map(tx => `
+                <tr class="hover:bg-slate-800/30">
+                    <td class="py-3 pl-5 pr-3 font-mono text-xs font-semibold text-indigo-300">${tx.type}</td>
+                    <td class="py-3 px-3 text-xs text-slate-300">${tx.details}</td>
+                    <td class="py-3 px-3 text-right font-mono text-xs text-white">${tx.valueStr}</td>
+                    <td class="py-3 pl-3 pr-5 text-right font-mono text-xs text-slate-500">${tx.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderReviews() {
+            const el = document.getElementById('reviews-list');
+            el.innerHTML = state.reviews.map(r => `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-white">${r.author}</span>
+                        <span class="text-amber-300 font-mono">${'★'.repeat(r.rating)} <span class="text-slate-500 ml-1">${r.time}</span></span>
+                    </div>
+                    <p class="text-slate-300">${r.comment}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderAll() {
+            renderSessionAndAgentUI();
+            updateDepositMethodUI();
+            renderAccountBanner();
+            renderPendingDeposits();
+            renderStagesAndReferrals();
+            renderCoinSelect();
+            renderCoinsTable();
+            renderPortfolioAndHistory();
+            renderReviews();
+            updateDailySignalUI();
+            updateTradeCalculation();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function startLiveMarketTicks() {
+            setInterval(() => {
+                coins = coins.map(c => {
+                    const drift = (Math.random() - 0.49) * 0.004;
+                    const nextPrice = Math.max(0.01, Number((c.price * (1 + drift)).toFixed(c.price < 2 ? 4 : 2)));
+                    const nextChange = Number((c.change24h + (drift * 100)).toFixed(2));
+                    const nextTrend = [...c.trend.slice(1), nextPrice];
+                    return { ...c, price: nextPrice, change24h: nextChange, trend: nextTrend };
+                });
+                renderCoinsTable();
+                renderAccountBanner();
+                updateDailySignalUI();
+                updateTradeCalculation();
+            }, 3500);
+        }
+
+        document.getElementById('coin-search').addEventListener('input', renderCoinsTable);
+        renderAll();
+        if (state.user && !state.loginDisclaimerAccepted) {
+            openLoginDisclaimerModal();
+        } else if (state.user && !state.paymentMethodDecided) {
+            openLoginChannelModal();
+        }
+        startLiveMarketTicks();
+    </script>
+</body>
+</html>
