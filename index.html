@@ -305,4 +305,378 @@
         <!-- Account Summary Banner -->
         <section id="account-banner" class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl"></section>
 
-      
+        <!-- Deposit Confirmation Queue -->
+        <section id="pending-deposits-section" class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl border border-cyan-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400"></i>
+                        Deposit Confirmation Queue (Binance &amp; EcoCash Agent Settlement)
+                    </h2>
+                    <p class="text-xs text-slate-400">Binance transfers and EcoCash agent payments are verified against your payment reference before crediting your available USD balance.</p>
+                </div>
+                <span id="pending-deposit-count" class="text-xs font-mono px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    0 Awaiting Settlement
+                </span>
+            </div>
+            <div id="pending-deposits-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Daily Signal + Stages & Referrals -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 shadow-xl border border-indigo-500/30 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                            Daily Signal (5-Min Window)
+                        </span>
+                        <span id="signal-room-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300">
+                            Room: 0 / 5 Trades Used
+                        </span>
+                    </div>
+                    <h2 class="text-lg font-bold text-white mb-1" id="daily-signal-title">Daily Signal</h2>
+                    <p class="text-xs text-slate-400 mb-2" id="daily-signal-times">
+                        Anchor: 19:00 IST • 5-Min Window: 19:00–19:05 IST
+                    </p>
+                    <p id="daily-signal-status" class="text-xs font-medium text-cyan-300 mb-3">
+                        Daily Rule: 1 signal trade per day within the 5-minute window.
+                    </p>
+                    <p class="text-[11px] text-amber-200/90 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 mb-3">
+                        Room Cap: Only 5 signal trades allowed. Any trade after 5 forfeits 100% of the traded amount. Only 1 signal is traded per day within the 5-minute range.
+                    </p>
+                    <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[10px] uppercase text-slate-400">Direction</div>
+                            <div id="signal-direction" class="text-sm font-bold text-emerald-400 mt-0.5">LONG</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[10px] uppercase text-slate-400">Entry</div>
+                            <div id="signal-entry" class="text-xs font-mono font-semibold text-white mt-1">$0.00</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[10px] uppercase text-slate-400">Target</div>
+                            <div id="signal-target" class="text-xs font-mono font-semibold text-cyan-300 mt-1">$0.00</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="useDailySignal()"
+                        class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                        Load Today's Signal Asset Into Trade Box
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-800/80 text-xs">
+                    <label for="signal-region-select" class="text-slate-400">Signal Timezone:</label>
+                    <select id="signal-region-select" onchange="updateDailySignalUI()"
+                        class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <option value="IN">India (IST, UTC+5:30) — 19:00–19:05</option>
+                        <option value="ZW">Zimbabwe (CAT, UTC+2) — 15:30–15:35</option>
+                        <option value="ZA">South Africa (SAST, UTC+2) — 15:30–15:35</option>
+                        <option value="BW">Botswana (CAT, UTC+2) — 15:30–15:35</option>
+                        <option value="ZM">Zambia (CAT, UTC+2) — 15:30–15:35</option>
+                        <option value="NA">Namibia (CAT, UTC+2) — 15:30–15:35</option>
+                        <option value="AO">Angola (WAT, UTC+1) — 14:30–14:35</option>
+                        <option value="KE">Kenya (EAT, UTC+3) — 16:30–16:35</option>
+                        <option value="TZ">Tanzania (EAT, UTC+3) — 16:30–16:35</option>
+                        <option value="SE">Sweden (CET, UTC+1) — 14:30–14:35</option>
+                        <option value="FJ">Fiji (FJT, UTC+12) — 01:30–01:35 (+1d)</option>
+                        <option value="LU">Luxembourg (CET, UTC+1) — 14:30–14:35</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-700/70 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
+                                Stages
+                            </h2>
+                            <p class="text-xs text-slate-400">Stage 2: 15 members • Stage 3: 30 members • Stage 4: 45 members • Stage 5: 50 members.</p>
+                        </div>
+                        <span id="current-stage-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            Stage 1
+                        </span>
+                    </div>
+
+                    <div id="stages-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-5"></div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-indigo-400"></i>
+                            Unique Member Referral
+                        </span>
+                        <span id="referral-count-label" class="text-xs font-mono text-indigo-300">0 Referrals</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div id="referral-link-display" class="font-mono text-xs text-slate-300 truncate">
+                            Sign in to generate your unique referral link
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="copyReferralLink()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition">
+                                Copy Link
+                            </button>
+                            <button type="button" onclick="addReferralUser()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                                Refer User
+                            </button>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleDirectReferralSubmit(event)" class="flex gap-2 pt-1">
+                        <input type="email" id="refer-friend-email" placeholder="Enter friend's email to refer..."
+                            class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition">
+                            Send Invite
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- 10 Curated Cryptocurrencies Card -->
+                <div class="glass-panel rounded-2xl overflow-hidden shadow-xl">
+                    <div class="p-5 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-indigo-400"></i>
+                                Curated Market (10 Open-Source Assets)
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Select any asset below to load into the instant trading terminal.</p>
+                        </div>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="coin-search" placeholder="Filter 10 coins..."
+                                class="w-full sm:w-48 pl-9 pr-3 py-1.5 bg-slate-900/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-900/40">
+                                    <th class="py-3.5 pl-5 pr-3">Asset</th>
+                                    <th class="py-3.5 px-3 text-right">Price (USD)</th>
+                                    <th class="py-3.5 px-3 text-right">24h Change</th>
+                                    <th class="py-3.5 px-3 text-right hidden sm:table-cell">Market Cap</th>
+                                    <th class="py-3.5 px-3 text-center hidden md:table-cell">7D Trend</th>
+                                    <th class="py-3.5 pl-3 pr-5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coins-table-body" class="divide-y divide-slate-800/50 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Portfolio Holdings & Transaction History Tabs -->
+                <div class="glass-panel rounded-2xl overflow-hidden shadow-xl">
+                    <div class="flex border-b border-slate-800/80 px-5 pt-3 gap-6">
+                        <button type="button" id="tab-btn-portfolio" onclick="switchBottomTab('portfolio')"
+                            class="pb-3 text-sm font-medium border-b-2 border-indigo-500 text-white transition flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-400"></i>
+                            My Portfolio Holdings
+                        </button>
+                        <button type="button" id="tab-btn-history" onclick="switchBottomTab('history')"
+                            class="pb-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                            Transaction History
+                            <span id="tx-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                        </button>
+                    </div>
+
+                    <div id="tab-content-portfolio" class="p-5">
+                        <div id="portfolio-list"></div>
+                    </div>
+
+                    <div id="tab-content-history" class="hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-900/40">
+                                        <th class="py-3 pl-5 pr-3">Type</th>
+                                        <th class="py-3 px-3">Details</th>
+                                        <th class="py-3 px-3 text-right">Amount / Value</th>
+                                        <th class="py-3 pl-3 pr-5 text-right">Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tx-history-body" class="divide-y divide-slate-800/50 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews & Comments + Queries Email Form -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2 mb-3">
+                            <i data-lucide="message-square-quote" class="w-4 h-4 text-indigo-400"></i>
+                            User Reviews &amp; Comments
+                        </h3>
+                        <form onsubmit="handleReviewSubmit(event)" class="space-y-2.5 mb-4">
+                            <div class="flex gap-2">
+                                <input type="text" id="review-author" required placeholder="Your name"
+                                    class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                <select id="review-rating"
+                                    class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-amber-300 focus:outline-none focus:border-indigo-500">
+                                    <option value="5">5 ★</option>
+                                    <option value="4">4 ★</option>
+                                    <option value="3">3 ★</option>
+                                    <option value="2">2 ★</option>
+                                    <option value="1">1 ★</option>
+                                </select>
+                            </div>
+                            <textarea id="review-comment" rows="2" required placeholder="Share your review or comment..."
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                            <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                                Post Review
+                            </button>
+                        </form>
+                        <div id="reviews-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2 mb-1">
+                            <i data-lucide="mail" class="w-4 h-4 text-cyan-400"></i>
+                            Send Us a Query (Email)
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-3">Send questions or complex support requests directly to Zimora.</p>
+                        <form onsubmit="handleQuerySubmit(event)" class="space-y-2.5">
+                            <input type="email" id="query-email" required placeholder="Your email address"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="query-subject" required placeholder="Subject"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <textarea id="query-message" rows="3" required placeholder="Write your question or message..."
+                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                            <button type="submit" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white transition">
+                                Send Query Email
+                            </button>
+                        </form>
+                        <div id="query-status" class="mt-3 text-[11px] text-slate-400"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Instant Buy / Sell Terminal -->
+            <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl border border-slate-700/60">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-indigo-400"></i>
+                            Spot Trade
+                        </h3>
+                        <span id="trade-room-badge" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/20 font-medium">
+                            0 / 5 Trades
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-5">
+                        <button type="button" id="trade-mode-buy" onclick="setTradeMode('BUY')"
+                            class="py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow transition">
+                            Buy
+                        </button>
+                        <button type="button" id="trade-mode-sell" onclick="setTradeMode('SELL')"
+                            class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">
+                            Sell
+                        </button>
+                    </div>
+
+                    <form id="spot-trade-form" onsubmit="handleTradeSubmit(event)" class="space-y-4">
+                        <div>
+                            <label for="trade-coin-select" class="block text-xs font-medium text-slate-400 mb-1.5">Select Asset (10 Available)</label>
+                            <div class="relative">
+                                <select id="trade-coin-select" onchange="handleCoinSelectChange(this.value)"
+                                    class="w-full appearance-none bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-medium focus:outline-none focus:border-indigo-500 transition cursor-pointer"></select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Market Price</span>
+                            <span id="trade-live-price" class="font-mono font-semibold text-white text-sm">$0.00</span>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="trade-usd-input" class="text-slate-400 font-medium" id="trade-input-label">Amount (USD)</label>
+                                <button type="button" onclick="fillMaxTradeAmount()" class="text-indigo-400 hover:text-indigo-300 font-medium">
+                                    Available: <span id="trade-available-balance" class="font-mono">$0.00</span>
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <span id="trade-input-prefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-sm">$</span>
+                                <input type="number" id="trade-usd-input" step="any" min="0" placeholder="0.00" oninput="updateTradeCalculation()"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-16 py-2.5 font-mono text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
+                                <button type="button" onclick="fillMaxTradeAmount()"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-mono font-semibold text-indigo-300 border border-slate-700 transition">
+                                    MAX
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>Estimated Asset Qty</span>
+                                <span id="trade-est-qty" class="font-mono text-white">0.000000</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400">
+                                <span>Est. Total (USD)</span>
+                                <span id="trade-est-total" class="font-mono text-emerald-400">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400">
+                                <span>Signal Window Match</span>
+                                <span id="trade-signal-match" class="font-mono text-slate-300">Standard Spot</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="trade-submit-btn"
+                            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition">
+                            Buy Asset
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Risk & Legal Disclaimer (Placed Down the Site) -->
+        <section id="zimora-bottom-disclaimer" aria-label="Legal and Risk Disclaimer"
+            class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-500/40 bg-amber-950/15 space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                <span>Disclaimer — Risk, Trading &amp; Platform Notice</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Cryptocurrency and digital asset trading carries significant risk of loss and may not be suitable for all users. Prices, daily signals, stage tiers (Stage 2 at 15 referrals, Stage 3 at 30 referrals, Stage 4 at 45 referrals, Stage 5 at 50 referrals), and Binance/EcoCash agent deposit or withdrawal records shown on Zimora are for informational and platform workflow purposes and do not constitute financial, investment, legal, or tax advice. Users are responsible for verifying transaction details and following applicable local laws and regulations.
+            </p>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-5 mt-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <span>Zimora Exchange Interface • Curated 10-Asset &amp; Referral Stage System</span>
+            <span>By continuing on Zimora, you acknowledge the disclaimer above.</span>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'zimora_exchange_state_v3';
+
+        const INITIAL_COINS = [
+            { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', price: 92450.00, change24h: 2.45, mcap: '1.83T', trend: [88200, 89100, 88750, 90400, 91200, 91890, 92450] },
+            { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', price: 3420.50, change24h: 1.82, mcap: '411.2B', trend: [3290, 3315, 3280, 3350, 3385, 3405, 3420.5] },
+            { id: 'solana', symbol: 'SOL', name: 'Solana', price: 184.20, change24h: 4.15, mcap: '87.4B', trend: [168, 171, 174, 172, 179, 182, 184.2] },
+            { id: 'binancecoin', symbol: 'BNB', name: 'BNB', price: 642.80, change24h: -0.64, mcap: '93.6B', trend: [649, 647, 651, 645, 644, 641, 642.8] },
+            { id: 'ripple', symbol: 'XRP', name: 'XRP', price: 1.48, change24h: 3.12, mcap: '84.1B', trend: [1.39, 1.41, 1.40, 1.43, 1.45, 1.46, 1.48] },
+            { id: 'cardano', symbol: 'ADA', name: 'Cardano', price: 0.78, change24h: -1.25, mcap: '27.8B', trend: [0.81, 0.80, 0.79, 0.80, 0.79, 0.785, 0.78] },
+            { id: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', price: 41.60, change24h: 2.90, mcap: '16.9B', trend: [38.9, 39.4, 40.1, 39.8, 40.7, 41.2, 41.6] },
+            { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', price: 18.95, change24h: 1.15, mcap: '11.8B', trend: [18.1, 18.3, 18.2, 1
